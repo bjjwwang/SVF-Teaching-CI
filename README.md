@@ -1,5 +1,7 @@
 # SVF-Teaching-CI
 
+This Repo just copy the Solution and replace the public repo, then check whether it can pass the test.
+
 3 Teaching Repo 
 
 ### Teaching-Software-Analysis
