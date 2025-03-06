@@ -1,0 +1,87 @@
+name: Teaching Software Analysis CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  replace-and-test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      XCODE_VERSION: '15.3.0'
+
+    steps:
+    - name: Checkout teaching repo
+      uses: actions/checkout@v3
+      with:
+        repository: 'SVF-tools/Teaching-Software-Analysis'
+        path: 'teaching'
+
+    - name: Checkout solutions repo
+      uses: actions/checkout@v3
+      with:
+        repository: 'SVF-tools/SVF-Teaching-Solutions'
+        path: 'solutions'
+        token: ${{ secrets.SOLUTIONS_PAT }}
+
+    - uses: actions/setup-node@v3
+      with:
+        node-version: 18
+
+    # Setup for MacOS
+    - name: mac-setup
+      if: runner.os == 'macOS'
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: ${{ env.XCODE_VERSION }}
+    
+    - name: mac-setup-workaround
+      if: runner.os == 'macOS'
+      run: ln -sfn /Applications/Xcode_${{ env.XCODE_VERSION }}.app /Applications/Xcode.app
+
+    # Setup for Ubuntu
+    - name: ubuntu-setup
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo add-apt-repository -y ppa:ubuntu-toolchain-r/test
+        sudo apt-get update
+        sudo apt-get install cmake gcc g++ nodejs doxygen graphviz lcov libncurses5-dev libtinfo6 libzstd-dev
+
+    # Install SVF dependencies
+    - name: env-setup
+      run: |
+        npm install svf-lib
+
+    - name: Replace assignments with solutions
+      run: |
+        set -e  
+        for i in {1..4}; do
+          echo "Copying Assignment-$i..."
+          if ! cp "solutions/Assignment-$i/Assignment-$i.cpp" "teaching/Assignment-$i/Assignment-$i.cpp"; then
+            echo "Failed to copy Assignment-$i"
+            exit 1
+          fi
+        done
+
+    - name: Build and Test
+      working-directory: teaching
+      run: |
+        export SVF_DIR=$(npm root)/SVF
+        export LLVM_DIR=$(npm root)/llvm-16.0.0.obj
+        export Z3_DIR=$(npm root)/z3.obj
+        echo "SVF_DIR="$SVF_DIR
+        echo "LLVM_DIR="$LLVM_DIR
+        echo "Z3_DIR="$Z3_DIR
+        cmake .
+        make
+        ./bin/assign-1
+        ./bin/assign-2
+        ./bin/assign-3
+        ./bin/assign-4
