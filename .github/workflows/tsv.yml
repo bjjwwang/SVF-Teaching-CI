@@ -66,7 +66,17 @@ jobs:
         make
         ./bin/assign-1
         ./bin/assign-2
-        ./bin/assign-3
+        ./bin/assign-3 test0
+        ./bin/assign-3 test1
+        ./bin/assign-3 test2
+        ./bin/assign-3 test3
+        ./bin/assign-3 test4
+        ./bin/assign-3 test5
+        ./bin/assign-3 test6
+        ./bin/assign-3 test7
+        ./bin/assign-3 test8
+        ./bin/assign-3 test9
+        ./bin/assign-3 test10
         ./bin/assign-4 Assignment-4/testcase/bc/test1.ll
         ./bin/assign-4 Assignment-4/testcase/bc/test2.ll
         ./bin/assign-4 Assignment-4/testcase/bc/test3.ll
