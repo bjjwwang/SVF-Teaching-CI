@@ -1,4 +1,4 @@
-name: Teaching Software Analysis CI
+name: Software Security Analysis CI
 
 on:
   workflow_dispatch:
@@ -57,6 +57,7 @@ jobs:
         # Copy Lab-Exercise1 2 3
         cp -r solutions/Lab-Exercise-1/GraphAlgorithm.cpp teaching/Lab-Exercise-1/GraphAlgorithm.cpp
         cp -r solutions/Lab-Exercise-2/Z3Examples.cpp teaching/Lab-Exercise-2/Z3Examples.cpp
+        cp -r solutions/Lab-Exercise-2/test.cpp teaching/Lab-Exercise-2/test.cpp
         cp -r solutions/Lab-Exercise-3/AEMgr.cpp teaching/Lab-Exercise-3/AEMgr.cpp
         
 
