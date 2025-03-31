@@ -20,20 +20,6 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y curl jq bc
 
-      - name: Run volume check
-        id: check
-        run: |
-          chmod +x ./check_pysvf_volume.sh
-          ./check_pysvf_volume.sh > result.txt
-          
-          echo "----- Output -----"
-          cat result.txt
-          
-          if grep -q "Suggested versions to delete" result.txt; then
-            echo "should_notify=true" >> $GITHUB_OUTPUT
-          else
-            echo "should_notify=false" >> $GITHUB_OUTPUT
-          fi
 
       - name: Run volume check
         id: check
@@ -45,6 +31,7 @@ jobs:
           else
             echo "should_notify=false" >> $GITHUB_OUTPUT
           fi
+
 
       - name: Prepare email body
         if: steps.check.outputs.should_notify == 'true'
