@@ -1,0 +1,66 @@
+name: Check TestPyPI Volume
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * *'  
+  push:
+    branches: [ main ]
+
+jobs:
+  check-volume:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y curl jq bc
+
+      - name: Run volume check
+        id: check
+        run: |
+          chmod +x ./check_pysvf_volume.sh
+          ./check_pysvf_volume.sh > result.txt
+          
+          echo "----- Output -----"
+          cat result.txt
+          
+          if grep -q "Suggested versions to delete" result.txt; then
+            echo "should_notify=true" >> $GITHUB_OUTPUT
+          else
+            echo "should_notify=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Send email notification
+        if: steps.check.outputs.should_notify == 'true'
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: '⚠️ TestPyPI pysvf package approaching storage limit'
+          body: |
+            The pysvf package on TestPyPI has exceeded the storage limit (default 5000MB).
+            Please consider deleting the oldest versions listed below.
+
+            GitHub Actions run: https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+            Output from script:
+            --------------------
+            ${{ steps.check.outputs.email_body }}
+          to: ${{ secrets.NOTIFICATION_EMAIL }}
+          from: GitHub Actions
+
+      - name: Prepare email body (optional)
+        if: steps.check.outputs.should_notify == 'true'
+        run: |
+          # Compress the result to be put into email body
+          echo "email_body<<EOF" >> $GITHUB_ENV
+          cat result.txt >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
