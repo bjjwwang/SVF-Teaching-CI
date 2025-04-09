@@ -141,9 +141,11 @@ jobs:
     - name: Test Python Assignment 4 Solution
       working-directory: solutions
       run: |
-        for i in {1..25}; do
-          python3 python/Assignment-4/Assignment-4-Answer.py python/Assignment-4/testcase/bc/test$i.ll
+        # traverse all *.ll files in the testcase directory 'python/Assignment-4/testcase/bc/'
+        for file in python/Assignment-4/testcase/bc/*.ll; do
+          python3 python/Assignment-4/Assignment-4-Answer.py ${file}
         done
+      
 
 
     - name: Send email notification on failure
