@@ -23,7 +23,7 @@ jobs:
     - name: Checkout solutions repo
       uses: actions/checkout@v3
       with:
-        repository: 'jumormt/Software-Verification-Solution'
+        repository: 'SVF-tools/Software-Verification-Solution'
         path: 'solutions'
         token: ${{ secrets.SOLUTIONS_PAT }}
 
