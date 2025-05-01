@@ -47,13 +47,24 @@ jobs:
     - name: Replace assignments with solutions
       run: |
         set -e  
+        # Copy Ass 1 2 3 Cpp version
         for i in {1..3}; do
           echo "Copying Assignment-$i..."
-          if ! cp "solutions/Assignment-$i/Assignment-$i.cpp" "teaching/Assignment-$i/Assignment-$i.cpp"; then
-            echo "Failed to copy Assignment-$i"
+          if ! cp "solutions/Assignment-$i/CPP/Assignment-$i.cpp" "teaching/Assignment-$i/CPP/Assignment-$i.cpp"; then
+            echo "Failed to copy Assignment-$i CPP"
             exit 1
           fi
         done
+        # Copy Ass 1 2 3 Python Version
+        for i in {1..3}; do
+          echo "Copying Assignment-$i..."
+          if ! cp "solutions/Assignment-$i/Python/Assignment$i.py" "teaching/Assignment-$i/Python/Assignment$i.py"; then
+            echo "Failed to copy Assignment-$i Python"
+            exit 1
+          fi
+        done
+
+        
         # Copy Lab-Exercise1 2 3
         cp -r solutions/Lab-Exercise-1/GraphAlgorithm.cpp teaching/Lab-Exercise-1/GraphAlgorithm.cpp
         cp -r solutions/Lab-Exercise-2/Z3Examples.cpp teaching/Lab-Exercise-2/Z3Examples.cpp
