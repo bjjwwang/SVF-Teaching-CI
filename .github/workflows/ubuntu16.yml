@@ -1,4 +1,4 @@
-name: Run SVF Setup on Ubuntu 16.04 Docker
+name: Compile 16.04
 
 on:
   workflow_dispatch:
@@ -53,10 +53,14 @@ jobs:
 
       - name: Download and extract LLVM 16.0.0 prebuilt
         run: |
+          apt-get update
+          apt-get install -y unzip  # ✅ 添加这一行！
+          
           mkdir -p /root/llvm
           cd /root/llvm
           wget -O llvm.zip https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.zip
           unzip llvm.zip
+
 
 
       - name: Build and install Z3
