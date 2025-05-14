@@ -1,0 +1,89 @@
+name: Run SVF Setup on Ubuntu 16.04 Docker
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    container:
+      image: ubuntu:16.04
+
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y \
+            build-essential cmake ninja-build git python3 wget unzip \
+            libedit-dev libxml2-dev libncurses5-dev zlib1g-dev \
+            libffi-dev libssl-dev libstdc++-5-dev \
+            libgdbm-dev libnss3-dev libreadline-dev \
+            libsqlite3-dev curl sudo
+
+      - name: Install Python 3.9.18
+        run: |
+          cd /usr/src
+          wget https://www.python.org/ftp/python/3.9.18/Python-3.9.18.tgz
+          tar -xf Python-3.9.18.tgz
+          cd Python-3.9.18
+          ./configure --enable-optimizations
+          make -j$(nproc)
+          make altinstall
+
+      - name: Install CMake 3.26.4
+        run: |
+          wget https://github.com/Kitware/CMake/releases/download/v3.26.4/cmake-3.26.4.tar.gz
+          tar -zxvf cmake-3.26.4.tar.gz
+          cd cmake-3.26.4
+          ./bootstrap --prefix=/usr/local
+          make -j$(nproc)
+          make install
+          ln -sf /usr/local/bin/cmake /usr/bin/cmake
+
+      - name: Install prebuilt GCC 9.5
+        run: |
+          wget https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/gcc-9.5-ubuntu16.04-x86_64.zip
+          unzip gcc-9.5-ubuntu16.04-x86_64.zip -d /usr/local
+          export PATH=/usr/local/gcc-9.5/bin:$PATH
+          echo "/usr/local/gcc-9.5/bin" >> $GITHUB_PATH
+          echo "CC=/usr/local/gcc-9.5/bin/gcc" >> $GITHUB_ENV
+          echo "CXX=/usr/local/gcc-9.5/bin/g++" >> $GITHUB_ENV
+          echo "LDLIBRARYPATH=/usr/local/gcc-9.5/lib64" >> $GITHUB_ENV
+
+      - name: Install prebuilt LLVM 16.0.0
+        run: |
+          mkdir -p /root/llvm
+          cd /root/llvm
+          wget https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.tar
+          tar -xf llvm-16.0.0-ubuntu16-rtti-x86_64.tar
+
+      - name: Build and install Z3
+        run: |
+          git clone https://github.com/Z3Prover/z3.git
+          cd z3
+          git checkout z3-4.12.0
+          python3.9 scripts/mk_make.py --python
+          cd build
+          make -j$(nproc)
+          make install
+
+      - name: Build SVF
+        run: |
+          git clone https://github.com/SVF-tools/SVF
+          cd SVF
+          cmake -DLLVM_DIR=/root/llvm/llvm-16.0.0.obj -DZ3_DIR=/usr/local -DBUILD_SHARED_LIBS=ON ..
+          make -j$(nproc)
+
+      - name: Build SVF-Python bindings
+        run: |
+          git clone https://github.com/SVF-tools/SVF-Python
+          cd SVF-Python
+          python3.9 -m ensurepip
+          python3.9 -m pip install -U pip pybind11 setuptools wheel build
+          export PYBIND11_DIR=$(python3.9 -m pybind11 --cmakedir)
+          export SVF_DIR=/root/SVF
+          export LLVM_DIR=/root/llvm/llvm-16.0.0.obj
+          export Z3_DIR=/usr/local
+          PYBIND11_DIR=$PYBIND11_DIR SVF_DIR=$SVF_DIR LLVM_DIR=$LLVM_DIR Z3_DIR=$Z3_DIR \
+            python3.9 -m build --wheel
