@@ -51,12 +51,22 @@ jobs:
           echo "CXX=/usr/local/gcc-9.5/bin/g++" >> $GITHUB_ENV
           echo "LDLIBRARYPATH=/usr/local/gcc-9.5/lib64" >> $GITHUB_ENV
 
-      - name: Install prebuilt LLVM 16.0.0
+      - name: Download and extract LLVM 16.0.0 prebuilt
         run: |
           mkdir -p /root/llvm
           cd /root/llvm
-          wget https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.tar
-          tar -xf llvm-16.0.0-ubuntu16-rtti-x86_64.tar
+          wget -O llvm.tar.gz https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.tar
+          file llvm.tar.gz
+      
+          # 检查文件是否 gzip 压缩，如果是就用 -xzf 解压
+          if file llvm.tar.gz | grep -q 'gzip compressed'; then
+            tar -xzf llvm.tar.gz
+          else
+            echo "Error: Downloaded file is not a valid tar.gz archive"
+            head -n 20 llvm.tar.gz  # 输出前几行检查是否是HTML
+            exit 1
+          fi
+
 
       - name: Build and install Z3
         run: |
