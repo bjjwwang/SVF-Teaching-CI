@@ -55,7 +55,7 @@ jobs:
         run: |
           mkdir -p /root/llvm
           cd /root/llvm
-          wget -O llvm.tar.gz https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.tar
+          wget -O llvm.tar.gz https://github.com/bjjwwang/SVF-LLVM/releases/download/16.0.0/llvm-16.0.0-ubuntu16-rtti-x86_64.zip
           file llvm.tar.gz
       
           # 检查文件是否 gzip 压缩，如果是就用 -xzf 解压
